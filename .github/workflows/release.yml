@@ -17,8 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Test workspace
-        run: cargo test --workspace
       - name: Reconstruct and verify source archive
         shell: bash
         env:
@@ -29,11 +27,15 @@ jobs:
             echo "Version must use semantic versioning, e.g. 0.3.0" >&2
             exit 1
           fi
-          mkdir -p dist
+          mkdir -p dist/source
           ARCHIVE="dist/bedrock-rs-${RELEASE_VERSION}-source.zip"
           cat archive/bedrock-rs-0.3.0.zip.b64.part* | base64 --decode > "$ARCHIVE"
           unzip -t "$ARCHIVE"
+          unzip -q "$ARCHIVE" -d dist/source
           sha256sum "$ARCHIVE" > "${ARCHIVE}.sha256"
+      - name: Test workspace
+        working-directory: dist/source/bedrock-rs-0.3.0
+        run: cargo test --workspace
       - name: Publish GitHub Release and upload source assets
         uses: softprops/action-gh-release@v2
         with:
