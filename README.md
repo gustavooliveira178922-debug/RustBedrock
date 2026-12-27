@@ -1,38 +1,32 @@
-# RustBedrock
+# RustBedrock 0.3.0
 
 Projeto experimental de um servidor independente inspirado no Minecraft Bedrock, com núcleo escrito em Rust.
 
-## Estado atual
+## Versão 0.3.0
 
-A versão de desenvolvimento **0.2.0** contém componentes experimentais para:
+Esta versão adiciona métricas Prometheus (`GET /metrics`), consulta de blocos por dimensão, salvamento administrativo protegido por `BEDROCK_RS_ADMIN_TOKEN`, snapshots concorrentes mais seguros e leitura retrocompatível de saves v2.
 
-- codificação/decodificação de dados do protocolo e primitivas de pacotes;
-- armazenamento de chunks e paletas de blocos;
-- persistência local e compressão;
-- simulação inicial de gameplay, entidades, inventário e comandos;
-- loop de servidor e endpoint HTTP de diagnóstico.
+O pacote de código-fonte está guardado em `archive/` em partes Base64 para que o workflow GitHub Actions consiga reconstruir e anexar o ZIP à Release.
 
 ## Compatibilidade
 
-**Ainda não é um servidor Bedrock jogável.** A implementação completa do transporte NetherNet/WebRTC, autenticação e verificação criptográfica de clientes, fluxo de login, serialização wire-compatible de chunks, persistência compatível com mundos oficiais e integração de todos os sistemas de gameplay ainda precisa ser concluída e testada com clientes reais.
+**Ainda não é um servidor Bedrock jogável.** NetherNet/WebRTC real, autenticação criptográfica, login Bedrock, serialização de chunks compatível e integração completa de gameplay continuam pendentes. O endpoint de negociação continua fail-closed com HTTP 501; nenhuma sessão Bedrock é criada.
 
 ## Build e testes
 
-Com Rust estável instalado:
+Com Rust estável e Cargo:
 
 ```sh
-cargo build --workspace --release
 cargo test --workspace
+cargo run --release -p bedrock-server -- --config config.toml
 ```
 
-Os comandos acima são instruções; a versão 0.2.0 ainda não foi compilada nem validada neste ambiente. Não há benchmark confiável publicado, portanto não há alegação medida de superioridade de desempenho sobre o servidor oficial.
+Não há benchmark comparativo validado; portanto não é feita alegação de desempenho superior ao servidor oficial.
 
-## Próximas etapas
+## Criar a GitHub Release
 
-1. Implementar e testar NetherNet/WebRTC e autenticação Bedrock.
-2. Concluir a negociação/login e os pacotes de jogo.
-3. Tornar chunks e persistência compatíveis com o formato Bedrock.
-4. Integrar e validar física, entidades, redstone, dimensões e gameplay.
-5. Criar testes de integração com clientes vanilla e benchmarks reprodutíveis.
+Depois que os arquivos estiverem no branch `main`, abra **Actions → Release → Run workflow**, mantenha a versão `0.3.0` e execute. O workflow testa o workspace, reconstruirá o ZIP, calculará SHA-256, criará a tag `v0.3.0` e anexará ambos os arquivos à GitHub Release.
 
-Este projeto é independente e não contém código proprietário do servidor oficial.
+A conexão GitHub usada para preparar este repositório não expõe diretamente a criação de Release/asset; por isso o workflow fornece essa etapa pelo próprio GitHub.
+
+Este projeto é independente e não contém código proprietário da Mojang/Microsoft.
