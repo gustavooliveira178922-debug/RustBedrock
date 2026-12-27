@@ -14,7 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Reconstruct source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cat archive/bedrock-rs-0.3.0.zip.b64.part* | base64 --decode > dist/bedrock-rs-0.3.0-source.zip
+          unzip -q dist/bedrock-rs-0.3.0-source.zip -d dist/source
       - name: Test workspace
+        working-directory: dist/source/bedrock-rs-0.3.0
         run: cargo test --workspace
       - name: Check release build
+        working-directory: dist/source/bedrock-rs-0.3.0
         run: cargo check --workspace --all-targets --release
