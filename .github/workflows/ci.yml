@@ -18,9 +18,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist
+          mkdir -p dist/source
           cat archive/bedrock-rs-0.3.0.zip.b64.part* | base64 --decode > dist/bedrock-rs-0.3.0-source.zip
+          unzip -t dist/bedrock-rs-0.3.0-source.zip
           unzip -q dist/bedrock-rs-0.3.0-source.zip -d dist/source
+      - name: Apply verified compiler fixes
+        run: python3 scripts/patch_bedrock_rs.py dist/source/bedrock-rs-0.3.0
       - name: Test workspace
         working-directory: dist/source/bedrock-rs-0.3.0
         run: cargo test --workspace
