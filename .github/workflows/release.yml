@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Reconstruct and verify source archive
+      - name: Reconstruct and verify archived source
         shell: bash
         env:
           RELEASE_VERSION: ${{ inputs.version }}
@@ -29,13 +29,26 @@ jobs:
           fi
           mkdir -p dist/source
           ARCHIVE="dist/bedrock-rs-${RELEASE_VERSION}-source.zip"
-          cat archive/bedrock-rs-0.3.0.zip.b64.part* | base64 --decode > "$ARCHIVE"
-          unzip -t "$ARCHIVE"
-          unzip -q "$ARCHIVE" -d dist/source
-          sha256sum "$ARCHIVE" > "${ARCHIVE}.sha256"
+          cat archive/bedrock-rs-0.3.0.zip.b64.part* | base64 --decode > dist/bedrock-rs-0.3.0-archived.zip
+          unzip -t dist/bedrock-rs-0.3.0-archived.zip
+          unzip -q dist/bedrock-rs-0.3.0-archived.zip -d dist/source
+          python3 scripts/patch_bedrock_rs.py dist/source/bedrock-rs-0.3.0
       - name: Test workspace
         working-directory: dist/source/bedrock-rs-0.3.0
         run: cargo test --workspace
+      - name: Check release build
+        working-directory: dist/source/bedrock-rs-0.3.0
+        run: cargo check --workspace --all-targets --release
+      - name: Package patched source and checksum
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          ARCHIVE="dist/bedrock-rs-${RELEASE_VERSION}-source.zip"
+          cd dist/source
+          zip -qr "../bedrock-rs-${RELEASE_VERSION}-source.zip" bedrock-rs-0.3.0
+          cd ../..
+          sha256sum "$ARCHIVE" > "${ARCHIVE}.sha256"
       - name: Publish GitHub Release and upload source assets
         uses: softprops/action-gh-release@v2
         with:
